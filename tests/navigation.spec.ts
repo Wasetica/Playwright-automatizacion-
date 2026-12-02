@@ -62,3 +62,55 @@ test('Check left menu options', async ({ page }) => {
     expect(currentMenuItems).toEqual(expectedMenuItems)
 
 })
+
+
+
+
+
+test('Navigate through the left panel', async ({ page }) => {
+
+    // 1. Ingresar a OrangeHRM
+    await page.goto('https://opensource-demo.orangehrmlive.com/')
+
+    // 2. Iniciar sesión
+    await page.getByRole('textbox', { name: 'Username' }).fill('Admin')
+    await page.getByRole('textbox', { name: 'Password' }).fill('admin123')
+    await page.getByRole('button', { name: 'Login' }).click()
+
+    // 3. Verificar inicio de sesión
+    await expect(page.getByRole('link', { name: 'Admin' })).toBeVisible()
+
+    // 4. Identificar las opciones del menú lateral
+    const leftMenusItems = page
+        .getByRole('navigation', { name: 'Sidepanel' })
+        .getByRole('listitem')
+
+    // 5. Obtener los nombres de las opciones
+    const menuNames = (await leftMenusItems.allInnerTexts())
+        .map(item => item.trim())
+        .filter(item => item !== '')
+
+    console.log('Menu options:', menuNames)
+
+    // 6. Recorrer cada opción del menú
+    for (const menuText of menuNames) {
+
+        console.log('Current menu item:', menuText)
+
+        // 7. Identificar el enlace
+        const menuItem = page
+            .getByRole('navigation', { name: 'Sidepanel' })
+            .getByRole('link', { name: menuText, exact: true })
+
+        // 8. Detener el recorrido al llegar a Maintenance
+        if (menuText === 'Maintenance') {
+            console.log('Maintenance requiere autenticación adicional. Se detiene el recorrido.')
+            break
+        }
+
+        // 9. Hacer clic en cada opción
+        await menuItem.click()
+
+    }
+
+})
